@@ -1,0 +1,31 @@
+﻿AU Path Pilot — Chapter 3: Code Quality and Design Patterns
+Read-only source inspection. No code changed; no tests run.
+
+1. Verified code smells
+
+1.1 Large, multi-responsibility AiController (large class / controller doing too much)
+Evidence: controllers/AiController.js:231-627. One class handles timetable repair (fixClashes, 233-290), intent interpretation and timetable answers (interpretTimetableQuestion, 292-303; answerTimetableQuestion, 304-365), general chat dispatch and Gemini prompt construction (chat, 366-447), database context assembly (academicContext, 448-513), saved-timetable/clash responses (currentTimetableAnswer, 514-571), and Gemini serialization/provider calls (generateGemini and generateGeminiStream, 583-598). This combines request orchestration, domain querying, intent parsing, response composition, and provider integration in a 397-line controller. It increases the cost of understanding and changing one behavior without affecting another. The code already delegates overlap checking, section search, persistence, and provider requests to ClashDetector, SectionSuggester, TimetableController, and AIProviderManager; that is useful separation, but AiController still retains several distinct responsibilities.
+
+1.2 Hard-coded session signing secret
+Evidence: server.js:22 sets express-session's secret to the literal 'au-path-pilot-dev-secret'. This is deployment configuration embedded in application code; if reused outside local/demo use, sessions share a predictable signing secret. PROJECT_GUIDE.md, Operational notes, explicitly says production needs a private session secret, persistent session store, and HTTPS-secure cookies. Treat as a demo configuration smell; do not describe the current setup as production-secure.
+
+2. How structure supports code quality and responsibility separation
+
+- routes/api.js:1-7 imports controllers; routes map HTTP endpoints to controller methods and apply resource guards (for example, student timetable endpoints at 50-68 and admin routes at 131-142). This keeps HTTP dispatch/access checks separate from most business logic.
+- Controllers split concerns: AuthController handles accounts/access; TimetableController handles selection, validation, clash preview and approved persistence; AdminController handles CRUD/schedule validation; ImportController validates/imports; InfoController queries academic information.
+- models/entities.js defines Timetable, CourseSection, and ClashReport with domain data and behaviors such as overlap checks and JSON conversion. These are the actual classes; users/subjects/teachers/classrooms are database records, not classes.
+- db/repository.js provides loadSections and resolveCreditHours. loadSections queries SQLite and maps rows into CourseSection and Timetable objects, so timetable consumers need not repeat those joins/mappings.
+- db/database.js owns schema, migrations and seed data; services/AIProviderManager.js owns Gemini configuration, requests, retries and provider errors.
+- This is MVC-inspired/layered, not strict server-rendered MVC: public/ contains static HTML/CSS/browser JavaScript, routes are the HTTP boundary, controllers coordinate logic, and models/entities.js holds a small domain model. Some controllers import { db } from db/repository.js and issue SQL directly, so database access is not fully isolated behind repository methods.
+
+3. Actual patterns supported by the code
+
+- Repository Pattern (lightweight): db/repository.js:1-4 imports the database and entity constructors; loadSections (35-78) performs joins/slot queries and returns CourseSection/Timetable objects; module exports db, loadSections and resolveCreditHours at line 80. It is a real query/mapping boundary, but not a comprehensive repository abstraction because db is also exported and used directly by controllers.
+- MVC-inspired separation: server.js:17-20 mounts routes and serves the public UI; routes/api.js dispatches to controllers; controllers contain use-case logic; models/entities.js defines the domain objects. Views are client-side static files rather than server templates.
+- Middleware/guard pattern: AuthController.require (AuthController.js:53 onward) returns Express middleware for session and resource checks; routes/api.js applies it to protected routes.
+- Singleton module instances: controllers export new controller instances (for example, AuthController.js and TimetableController.js) and AIProviderManager.js exports one manager instance. This is a module-level singleton convention, not an inheritance relationship.
+- Transaction pattern for atomic writes: TimetableController.saveSelection/acceptSuggestion (TimetableController.js:164 onward and 203 onward), AdminController.saveSection, and ImportController.commit use better-sqlite3 transactions so related writes commit or roll back together.
+
+4. Notes for Chapter 3
+
+Describe the architecture as MVC-inspired and layered, and call the repository a lightweight Repository Pattern. State that the patterns are present in the current code, not the result of a documented historical refactoring. The available Git history contains only the single 'SCD Project' commit, so it does not establish a before-and-after refactoring claim.
