@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183B8F">
+<title>AU Path Pilot | Air University</title>
+<script src="/js/theme-init.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;600&display=swap">
+<style>
+:root{
+  --ink:#fff;
+  --ink-soft:rgba(255,255,255,.8);
+  --ink-dim:rgba(218,230,255,.68);
+  --accent:#9DBBFF;
+  --ov-top:rgba(18,48,125,.92);
+  --ov-mid:rgba(29,75,174,.76);
+  --ov-bot:rgba(12,28,83,.88);
+  color-scheme:dark;
+}
+/* Sync with AU Path Pilot's shared light theme preference */
+html[data-theme="light"],html.light{
+  --ov-top:rgba(31,83,190,.88);
+  --ov-mid:rgba(24,61,145,.78);
+  --ov-bot:rgba(10,25,75,.88);
+}
+@media (prefers-color-scheme:light){
+  html:not([data-theme="dark"]){
+    --ov-top:rgba(31,83,190,.88);
+    --ov-mid:rgba(24,61,145,.78);
+    --ov-bot:rgba(10,25,75,.88);
+  }
+}
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100%;background:#0B173D;
+  font-family:"Sora",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+}
+
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.48s}
+::view-transition-old(root){animation:splash-leave .48s ease both}
+::view-transition-new(root){animation:login-arrive .48s cubic-bezier(.2,.7,.25,1) both}
+@keyframes splash-leave{to{opacity:0;transform:scale(1.015)}}
+@keyframes login-arrive{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+
+/* ---------- Full-Viewport Responsive Splash ---------- */
+#splash{
+  position:fixed;inset:0;overflow:hidden;z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#10245E;
+  transition:opacity .45s ease,visibility .45s,transform .5s cubic-bezier(.4,0,.2,1);
+}
+#splash.out{opacity:0;visibility:hidden;transform:scale(1.035);pointer-events:none}
+
+.bg-layer{
+  position:absolute;inset:-24px;
+  transition:transform .25s ease-out;
+  will-change:transform;
+}
+.photo,.silhouette{position:absolute;inset:0;width:100%;height:100%}
+.photo{
+  background-position:center 78%;background-size:cover;background-repeat:no-repeat;
+  filter:saturate(.82) contrast(1.05);
+  transform:scale(1.05);
+  animation:kenburns 16s ease-out forwards;
+}
+@keyframes kenburns{to{transform:scale(1)}}
+
+.tint{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(62% 55% at 50% 34%,rgba(117,165,255,.28),transparent 72%),
+    linear-gradient(180deg,var(--ov-top) 0%,var(--ov-mid) 56%,var(--ov-bot) 100%);
+}
+.vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(115% 105% at 50% 50%,transparent 48%,rgba(4,12,42,.62));
+}
+
+.hud-grid{
+  position:absolute;inset:-24px;pointer-events:none;opacity:.035;
+  background-image:
+    linear-gradient(rgba(174,204,255,.48) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(174,204,255,.48) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(72% 65% at 50% 50%,#000 18%,transparent 80%);
+  -webkit-mask-image:radial-gradient(72% 65% at 50% 50%,#000 18%,transparent 80%);
+  transition:transform .3s ease-out;
+  will-change:transform;
+}
+
+.particles{position:absolute;inset:0;pointer-events:none}
+.particles i{
+  position:absolute;border-radius:50%;background:#EEF4FF;
+  box-shadow:0 0 10px 2px rgba(132,174,255,.62);
+  opacity:0;animation:drift var(--d) ease-in-out var(--l) infinite;
+}
+@keyframes drift{
+  0%{opacity:0;transform:translateY(14px)}
+  40%{opacity:var(--o)}
+  100%{opacity:0;transform:translateY(-54px)}
+}
+
+/* ---------- Minimal University Label ---------- */
+.campus-label{
+  position:absolute;z-index:3;top:max(22px,env(safe-area-inset-top,0px) + 14px);
+  left:clamp(20px,3vw,40px);pointer-events:none;
+  display:flex;align-items:center;gap:9px;
+  color:rgba(235,242,255,.84);font-size:10px;font-weight:500;
+  letter-spacing:.13em;text-transform:uppercase;
+  animation:fadein 1.1s ease .25s both;
+}
+.campus-label .hud-dot{
+  width:6px;height:6px;border-radius:50%;background:#A9C7FF;
+  box-shadow:0 0 8px rgba(169,199,255,.82);
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* ---------- Flight Route & Waypoints ---------- */
+.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.trail-group{transition:opacity 2.2s ease-in-out}
+.trail-group.fade{opacity:0}
+.tr{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.dash{opacity:.22}
+#plane{will-change:transform,opacity}
+
+.wp-dot{
+  fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center;
+  transform:scale(.4);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.3,1.2);
+}
+.wp-ring{
+  fill:none;stroke:#A9C7FF;stroke-width:2.5;opacity:0;
+  transform-box:fill-box;transform-origin:center;transform:scale(.5);
+}
+.wp.lit .wp-dot{opacity:.95;transform:scale(1)}
+.wp.lit .wp-ring{animation:beacon 1.6s cubic-bezier(.15,.7,.25,1) forwards}
+@keyframes beacon{
+  0%{opacity:.85;transform:scale(.5)}
+  100%{opacity:0;transform:scale(3)}
+}
+
+/* ---------- Center Hero Stage ---------- */
+.stage{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  width:min(92vw,780px);
+  padding:0 16px 4vh;
+}
+.logo{
+  width:clamp(155px,18vw,240px);height:auto;
+  filter:drop-shadow(0 10px 30px rgba(5,16,52,.55));
+  animation:rise .9s cubic-bezier(.2,.7,.2,1) both;
+}
+h1{
+  margin-top:20px;font-weight:600;letter-spacing:-.025em;line-height:1.05;
+  font-size:clamp(2.25rem,5vw,4.25rem);
+  text-shadow:0 6px 44px rgba(5,18,58,.65);
+  animation:rise .9s cubic-bezier(.2,.7,.2,1) .14s both;
+}
+.tag{
+  margin-top:12px;font-weight:300;letter-spacing:.07em;
+  font-size:clamp(.95rem,1.45vw,1.28rem);color:var(--ink-soft);
+  animation:rise .9s cubic-bezier(.2,.7,.2,1) .28s both;
+}
+.programs-pill{
+  margin-top:16px;padding:6px 14px;border-radius:999px;
+  font-size:clamp(.7rem,1vw,.8rem);font-weight:400;letter-spacing:.1em;text-transform:uppercase;
+  color:#EEF4FF;background:rgba(255,255,255,.10);
+  border:1px solid rgba(174,204,255,.30);
+  backdrop-filter:blur(6px);
+  animation:rise .9s cubic-bezier(.2,.7,.2,1) .38s both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- Action Dock (Loader -> CTA) ---------- */
+.action-dock{
+  position:relative;margin-top:clamp(32px,5.5vh,58px);
+  height:104px;width:100%;
+  display:flex;align-items:center;justify-content:center;
+}
+
+.loader-wrap{
+  position:absolute;display:flex;flex-direction:column;align-items:center;gap:14px;
+  transition:opacity .45s ease,transform .45s ease;
+}
+.loader{width:46px;height:46px}
+.loader svg{width:100%;height:100%}
+.loader .sweep-arc{transform-origin:25px 25px;animation:spin 1.15s linear infinite}
+.loader .inner-ring{transform-origin:25px 25px;animation:spin 3.8s linear reverse infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status-txt{
+  font-size:12px;font-weight:300;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(225,236,255,.82);
+}
+#splash.ready .loader-wrap{opacity:0;transform:scale(.85) translateY(6px);pointer-events:none}
+
+.cta{
+  position:absolute;display:flex;flex-direction:column;align-items:center;gap:13px;
+  opacity:0;transform:translateY(18px) scale(.94);pointer-events:none;
+}
+#splash.ready .cta{pointer-events:auto;animation:pop .8s cubic-bezier(.2,.9,.25,1.15) forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+
+.start{
+  position:relative;overflow:hidden;isolation:isolate;cursor:pointer;border:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-width:clamp(250px,24vw,320px);
+  font:inherit;font-weight:600;letter-spacing:.01em;font-size:1.06rem;
+  color:#173A88;background:linear-gradient(180deg,#fff,#DCE9FF);
+  padding:17px 30px;border-radius:999px;
+  box-shadow:0 14px 44px rgba(7,24,76,.48),inset 0 0 0 1px rgba(255,255,255,.78);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,color .35s;
+  animation:none;
+}
+.start::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(110deg,transparent 35%,rgba(117,165,255,.42) 50%,transparent 65%);
+  transform:translateX(-120%);animation:sweep 3.2s ease-in-out 1.2s infinite;
+}
+.start::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,#3978F6,#1949B8);opacity:0;transition:opacity .35s ease;
+}
+.start .arr{width:1.15em;height:1.15em;transition:transform .25s ease}
+@media (hover:hover){
+  .start:hover{color:#fff;transform:translateY(-2px)}
+  .start:hover::after{opacity:1}
+  .start:hover .arr{transform:translateX(4px)}
+}
+.start:active{transform:scale(.97);color:#fff;transition-duration:.1s}
+.start:active::after{opacity:1}
+.start:focus-visible{outline:3px solid #9DBBFF;outline-offset:4px}
+
+.kbd-hint{
+  font-size:11.5px;font-weight:300;letter-spacing:.06em;color:var(--ink-dim);
+  display:flex;align-items:center;gap:6px;transition:opacity .25s ease;
+}
+.kbd-hint kbd{
+  font:inherit;font-size:10px;font-weight:600;letter-spacing:.08em;
+  padding:2px 7px;border-radius:5px;
+  border:1px solid rgba(174,204,255,.40);background:rgba(255,255,255,.10);color:#EEF4FF;
+}
+.start.go ~ .kbd-hint{opacity:0}
+
+@keyframes sweep{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes ring{
+  0%{box-shadow:0 14px 44px rgba(7,24,76,.48),inset 0 0 0 1px rgba(255,255,255,.78),0 0 0 0 rgba(132,174,255,.58)}
+  70%,100%{box-shadow:0 14px 44px rgba(7,24,76,.48),inset 0 0 0 1px rgba(255,255,255,.78),0 0 0 24px rgba(132,174,255,0)}
+}
+
+/* Runway Takeoff Sequence */
+.runway{
+  position:absolute;left:0;right:0;bottom:0;height:38%;
+  background:linear-gradient(180deg,#2458C5,#10265F);
+  border-top:1.5px solid rgba(174,204,255,.50);
+  opacity:0;transform:translateY(65%);pointer-events:none;
+  transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.runway::before{
+  content:"";position:absolute;left:0;right:0;top:3px;height:2px;
+  background:repeating-linear-gradient(90deg,rgba(164,199,255,.90) 0 4px,transparent 4px 1.6em);
+  animation:runwaymove .38s linear infinite;
+}
+.runway::after{
+  content:"";position:absolute;left:0;right:0;top:52%;height:2px;
+  background:repeating-linear-gradient(90deg,#fff 0 1.05em,transparent 1.05em 2.1em);
+  animation:runwaymove .38s linear infinite;
+}
+@keyframes runwaymove{to{background-position:-2.1em 0}}
+
+.jet{
+  position:absolute;left:-3.4em;bottom:24%;width:2.8em;height:1.5em;
+  opacity:0;pointer-events:none;will-change:transform,left,opacity;
+}
+.jet svg{display:block;width:100%;height:100%;overflow:visible}
+
+.start.go{animation:none;color:#fff;transform:none}
+.start.go::after{opacity:1}
+.start.go .runway{opacity:1;transform:none}
+.start.go .lbl,.start.go .arr{opacity:0;transition:opacity .15s}
+.start.go .jet{opacity:1;animation:takeoff 1.3s cubic-bezier(.45,0,.3,1) .06s forwards}
+@keyframes takeoff{
+  0%  {left:-3.4em;transform:translateY(0) rotate(0deg)}
+  48% {left:38%;transform:translateY(0) rotate(0deg)}
+  68% {left:64%;transform:translateY(-4px) rotate(-9deg)}
+  100%{left:calc(100% + 1.2em);transform:translateY(-22px) rotate(-18deg)}
+}
+.start.go .jet .thrust{animation:flicker .12s ease-in-out infinite alternate}
+@keyframes flicker{from{opacity:.55;transform:scaleX(.85)}to{opacity:1;transform:scaleX(1.15)}}
+
+@media (max-width:720px){
+  .kbd-hint{display:none}
+  .programs-pill{font-size:.66rem;letter-spacing:.07em}
+}
+@media (prefers-reduced-motion:reduce){
+  .photo,.particles i,.loader .sweep-arc,.loader .inner-ring,.stage *,.start,.start::before,.campus-label{animation:none}
+  .photo{transform:none}
+  #splash.ready .cta{animation:none;opacity:1;transform:none}
+  .particles i{opacity:.45}
+  .trail-group,.wp{display:none}
+  #splash{transition-duration:.01s}
+  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<section id="splash" aria-label="AU Path Pilot Splash Screen" role="dialog" aria-modal="true">
+  <div class="bg-layer" id="bg-layer" aria-hidden="true">
+    <!-- Vector silhouette of Air University E-9 campus (auto-hidden if campus.jpg is present) -->
+    <svg class="silhouette" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e2e5ff"/><stop offset="1" stop-color="#b7a8f4"/>
+        </linearGradient>
+        <pattern id="w1" x="340" y="756" width="68" height="48" patternUnits="userSpaceOnUse">
+          <rect x="8" y="6" width="38" height="32" fill="#4430bd" stroke="#f3efff" stroke-width="2.5"/>
+        </pattern>
+        <pattern id="w2" x="1080" y="756" width="72" height="44" patternUnits="userSpaceOnUse">
+          <rect x="6" y="6" width="46" height="26" fill="#4430bd" stroke="#f3efff" stroke-width="2.5"/>
+        </pattern>
+      </defs>
+      <rect x="-20" y="810" width="210" height="140" fill="#9c8bea"/>
+      <rect x="170" y="780" width="190" height="170" fill="#aa9aef"/>
+      <rect x="340" y="736" width="440" height="214" fill="url(#wall)"/>
+      <rect x="780" y="610" width="240" height="340" fill="#e9e2ff"/>
+      <rect x="780" y="598" width="240" height="14" fill="#f5f0ff"/>
+      <rect x="855" y="660" width="18" height="26" fill="#4430bd"/>
+      <rect x="891" y="660" width="18" height="26" fill="#4430bd"/>
+      <rect x="927" y="660" width="18" height="26" fill="#4430bd"/>
+      <rect x="855" y="704" width="18" height="26" fill="#4430bd"/>
+      <rect x="891" y="704" width="18" height="26" fill="#4430bd"/>
+      <rect x="927" y="704" width="18" height="26" fill="#4430bd"/>
+      <rect x="1020" y="736" width="450" height="214" fill="url(#wall)"/>
+      <rect x="1020" y="724" width="450" height="14" fill="#f5f0ff"/>
+      <rect x="1470" y="715" width="110" height="235" fill="#b9aaf2"/>
+      <rect x="1580" y="780" width="180" height="170" fill="#a596ec"/>
+      <rect x="1760" y="815" width="180" height="135" fill="#9685e8"/>
+      <rect x="356" y="756" width="408" height="144" fill="url(#w1)"/>
+      <rect x="1044" y="756" width="404" height="132" fill="url(#w2)"/>
+      <rect x="190" y="800" width="144" height="88" fill="url(#w2)" opacity=".65"/>
+      <rect x="1596" y="800" width="144" height="88" fill="url(#w2)" opacity=".65"/>
+      <rect y="948" width="1920" height="132" fill="#302078"/>
+      <rect y="948" width="1920" height="7" fill="#5b43dc"/>
+      <g fill="#26145f">
+        <circle cx="80" cy="924" r="66"/><circle cx="270" cy="936" r="52"/>
+        <circle cx="480" cy="942" r="46"/><circle cx="680" cy="934" r="56"/>
+        <circle cx="900" cy="944" r="44"/><circle cx="1120" cy="936" r="54"/>
+        <circle cx="1340" cy="940" r="48"/><circle cx="1550" cy="930" r="60"/>
+        <circle cx="1760" cy="922" r="68"/><circle cx="1890" cy="932" r="56"/>
+      </g>
+    </svg>
+    <div class="photo" id="campus-photo"></div>
+  </div>
+
+  <div class="tint"></div>
+  <div class="hud-grid" id="hud-grid" aria-hidden="true"></div>
+  <div class="vignette"></div>
+  <div class="particles" id="particles" aria-hidden="true"></div>
+
+  <!-- Aviation Telemetry Corners -->
+  <div class="campus-label" aria-hidden="true"><span class="hud-dot"></span><span>Air University · Islamabad</span></div>
+
+  <!-- Flight Path & Waypoints -->
+  <svg class="route" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="rg" x1="0" x2="1">
+        <stop offset="0" stop-color="#A9C7FF" stop-opacity="0"/>
+        <stop offset=".35" stop-color="#A9C7FF" stop-opacity=".9"/>
+        <stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+    </defs>
+    <path id="flight-path" class="dash" d="M-90 880 C 320 960 540 540 940 520 S 1460 320 2010 150" fill="none" stroke="#A9C7FF" stroke-width="2.5" stroke-dasharray="4 16" stroke-linecap="round"/>
+
+    <g class="trail-group" id="trail-group">
+      <path class="tr" pathLength="1" stroke="#9DBBFF" stroke-width="22" opacity=".13" d="M-90 880 C 320 960 540 540 940 520 S 1460 320 2010 150"/>
+      <path class="tr" pathLength="1" stroke="#9DBBFF" stroke-width="11" opacity=".26" d="M-90 880 C 320 960 540 540 940 520 S 1460 320 2010 150"/>
+      <path class="tr" pathLength="1" stroke="url(#rg)" stroke-width="4.5" d="M-90 880 C 320 960 540 540 940 520 S 1460 320 2010 150"/>
+    </g>
+
+    <g id="waypoints"></g>
+
+    <g id="plane" opacity="0">
+      <g transform="scale(1.85)">
+        <ellipse cx="-24" cy="0" rx="10" ry="3.2" fill="#9DBBFF" opacity=".55"/>
+        <path d="M28 0L6-5-6-22h-8l6 18H-22l-6-8h-5l3 12-3 12h5l6-8h14l-6 18h8L6 5z" fill="#9DBBFF" opacity=".32" transform="scale(1.18)"/>
+        <path d="M28 0L6-5-6-22h-8l6 18H-22l-6-8h-5l3 12-3 12h5l6-8h14l-6 18h8L6 5z" fill="#fff"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- Centered Hero Stage -->
+  <div class="stage">
+    <svg class="logo" viewBox="105 55 610 500" role="img" aria-label="Air University">
+      <defs>
+        <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="432"><stop offset="0" stop-color="#f4f5ff"/><stop offset="1" stop-color="#A9C7FF"/></linearGradient>
+        <linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="120" y1="468" x2="412" y2="312"><stop offset="0" stop-color="#9b83f5"/><stop offset="1" stop-color="#e9e2ff"/></linearGradient>
+        <clipPath id="ac"><rect x="100" y="200" width="600" height="260"/></clipPath>
+      </defs>
+      <g clip-path="url(#ac)" fill="none" stroke="url(#lg)">
+        <path d="M297 190 180 410" stroke-width="46"/>
+        <path d="M306 190 400 372" stroke-width="40"/>
+        <path d="M428 190V356A54.5 54.5 0 0 0 537 356V190" stroke-width="38"/>
+      </g>
+      <path d="M118 468C160 392 270 345 412 312 340 350 262 372 212 418 180 444 150 456 118 468Z" fill="url(#sg)"/>
+      <path d="M512 242 606 168 609 172 517 249Z" fill="#9a78ff"/>
+      <path transform="translate(648 115) rotate(-42) scale(1.45)" fill="#fff" d="M28 0L6-5-6-22h-8l6 18H-22l-6-8h-5l3 12-3 12h5l6-8h14l-6 18h8L6 5z"/>
+      <text x="125" y="533" textLength="480" lengthAdjust="spacingAndGlyphs" font-family="Sora,system-ui,sans-serif" font-weight="600" font-size="66" fill="#EEF4FF">Air University</text>
+    </svg>
+
+    <h1>AU Path Pilot</h1>
+    <p class="tag">Plan Smart. Study Better.</p>
+    <div class="programs-pill">STUDENT TIMETABLE &nbsp;·&nbsp; CLASH DETECTION</div>
+
+    <div class="action-dock">
+      <div class="loader-wrap" aria-hidden="true">
+        <div class="loader">
+          <svg viewBox="0 0 50 50">
+            <circle cx="25" cy="25" r="21" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+            <circle class="inner-ring" cx="25" cy="25" r="14" fill="none" stroke="rgba(132,174,255,.42)" stroke-width="1.5" stroke-dasharray="3 6"/>
+            <path class="sweep-arc" d="M25 4a21 21 0 0 1 21 21" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="25" cy="25" r="2.2" fill="#A9C7FF"/>
+          </svg>
+        </div>
+        <span class="status-txt" id="loader-status">Preparing your AU Path Pilot experience…</span>
+      </div>
+
+      <div class="cta">
+        <button class="start" id="start" type="button">
+          <span class="runway" aria-hidden="true"></span>
+          <span class="jet" aria-hidden="true">
+            <svg viewBox="0 0 64 28">
+              <defs>
+                <linearGradient id="thr" x1="0" x2="1">
+                  <stop offset="0" stop-color="#9DBBFF" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#ffffff" stop-opacity=".95"/>
+                </linearGradient>
+              </defs>
+              <path class="thrust" style="transform-origin:14px 14px" d="M-14 14 L14 10.5 L14 17.5 Z" fill="url(#thr)"/>
+              <path d="M58 14 L38 10 L26 1 L19 1 L24 10 L13 10 L7 5 L3 5 L6 14 L3 23 L7 23 L13 18 L24 18 L19 27 L26 27 L38 18 Z" fill="#fff"/>
+              <path d="M46 12.2 L52 13.6 L46 14.4 Z" fill="#a78bfa"/>
+            </svg>
+          </span>
+          <span class="lbl" id="cta-label">Get started</span>
+          <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <span class="kbd-hint" id="kbd-hint" aria-hidden="true">Press <kbd>Enter</kbd> to launch</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var splash=document.getElementById('splash');
+  var start=document.getElementById('start');
+  var hudStatus=document.getElementById('hud-status'); // Optional; telemetry label is intentionally hidden in the simplified design.
+  var bgLayer=document.getElementById('bg-layer');
+  var hudGrid=document.getElementById('hud-grid');
+  var campusPhoto=document.getElementById('campus-photo');
+  var HOLD=1900;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Detect if embedded inside index.html (has sibling page content) vs standalone splash.html
+  var isEmbedded=!!document.querySelector('main, form, #login-form, #auth-card');
+  var params=new URLSearchParams(window.location.search);
+
+  // If embedded on index.html and already dismissed in this tab, skip unless ?splash=1 is passed
+  if(isEmbedded && sessionStorage.getItem('au_splash_seen')==='1' && params.get('splash')!=='1'){
+    splash.style.display='none';
+    return;
+  }
+
+  // Load campus photo if placed in public/campus.jpg or public/images/campus.jpg
+  ['/campus.jpg','/images/campus.jpg'].forEach(function(src){
+    var img=new Image();
+    img.onload=function(){
+      campusPhoto.style.backgroundImage='url("'+src+'")';
+      var s=document.querySelector('.silhouette');
+      if(s)s.style.display='none';
+    };
+    img.src=src;
+  });
+
+  // The splash always leads to sign-in; session-aware routing happens after login.
+  var targetUrl=isEmbedded ? null : '/index.html';
+
+  // Ambient particles
+  var box=document.getElementById('particles');
+  var particleCount=window.innerWidth < 720 ? 20 : 32;
+  for(var i=0;i<particleCount;i++){
+    var p=document.createElement('i'),s=1.5+Math.random()*2.5;
+    p.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+s+'px;height:'+s+'px;--d:'+(5+Math.random()*5.5)+'s;--l:'+(-Math.random()*8)+'s;--o:'+(.22+Math.random()*.5);
+    box.appendChild(p);
+  }
+
+  // Desktop pointer parallax
+  if(!reduce){
+    window.addEventListener('pointermove',function(e){
+      if(window.innerWidth < 720)return;
+      var nx=(e.clientX/window.innerWidth-0.5)*2;
+      var ny=(e.clientY/window.innerHeight-0.5)*2;
+      bgLayer.style.transform='translate3d('+(-nx*10).toFixed(1)+'px,'+(-ny*7).toFixed(1)+'px,0)';
+      hudGrid.style.transform='translate3d('+(-nx*18).toFixed(1)+'px,'+(-ny*12).toFixed(1)+'px,0)';
+    },{passive:true});
+  }
+
+  // Arc-length-synced plane, trail, and waypoint beacons
+  var plane=document.getElementById('plane');
+  var pathEl=document.getElementById('flight-path');
+  var trails=document.querySelectorAll('.tr');
+  var trailGroup=document.getElementById('trail-group');
+  var wpContainer=document.getElementById('waypoints');
+
+  if(reduce){
+    plane.setAttribute('transform','translate(1780 215) rotate(-18)');
+    plane.setAttribute('opacity','1');
+    if(hudStatus)hudStatus.textContent='READY';
+  }else if(pathEl && plane){
+    var totalLen=pathEl.getTotalLength();
+    var DELAY=150,DURATION=2700,startTime=null;
+
+    var wpStops=[0.18,0.42,0.66,0.86],wpNodes=[];
+    var svgNS='http://www.w3.org/2000/svg';
+    wpStops.forEach(function(ratio){
+      var pt=pathEl.getPointAtLength(ratio*totalLen);
+      var g=document.createElementNS(svgNS,'g');
+      g.setAttribute('class','wp');
+      g.setAttribute('transform','translate('+pt.x.toFixed(1)+' '+pt.y.toFixed(1)+')');
+      var ring=document.createElementNS(svgNS,'circle');
+      ring.setAttribute('class','wp-ring');
+      ring.setAttribute('r','15');
+      var dot=document.createElementNS(svgNS,'circle');
+      dot.setAttribute('class','wp-dot');
+      dot.setAttribute('r','4.5');
+      g.appendChild(ring);
+      g.appendChild(dot);
+      wpContainer.appendChild(g);
+      wpNodes.push({ratio:ratio,el:g,lit:false});
+    });
+
+    function easeInOutSine(t){
+      return -(Math.cos(Math.PI*t)-1)/2;
+    }
+
+    function frame(now){
+      if(startTime===null)startTime=now;
+      var elapsed=now-startTime-DELAY;
+      if(elapsed<0){
+        requestAnimationFrame(frame);
+        return;
+      }
+
+      var raw=Math.min(1,elapsed/DURATION);
+      var t=easeInOutSine(raw);
+      var dist=t*totalLen;
+
+      var pt=pathEl.getPointAtLength(dist);
+      var p1=pathEl.getPointAtLength(Math.max(0,dist-8));
+      var p2=pathEl.getPointAtLength(Math.min(totalLen,dist+8));
+      var angle=Math.atan2(p2.y-p1.y,p2.x-p1.x)*(180/Math.PI);
+
+      var alpha=raw<0.07?(raw/0.07):(raw>0.92?((1-raw)/0.08):1);
+
+      plane.setAttribute('transform','translate('+pt.x.toFixed(2)+' '+pt.y.toFixed(2)+') rotate('+angle.toFixed(2)+')');
+      plane.setAttribute('opacity',alpha.toFixed(3));
+
+      var offset=(1-t).toFixed(5);
+      for(var j=0;j<trails.length;j++){
+        trails[j].style.strokeDashoffset=offset;
+      }
+
+      if(hudStatus){
+        hudStatus.textContent=raw<1?('ROUTE SYNC · '+Math.round(t*100)+'%'):'READY';
+      }
+
+      for(var k=0;k<wpNodes.length;k++){
+        if(!wpNodes[k].lit && t>=wpNodes[k].ratio){
+          wpNodes[k].lit=true;
+          wpNodes[k].el.classList.add('lit');
+        }
+      }
+
+      if(raw<1){
+        requestAnimationFrame(frame);
+      }else{
+        setTimeout(function(){
+          trailGroup.classList.add('fade');
+          wpContainer.style.transition='opacity 1.8s ease';
+          wpContainer.style.opacity='0';
+        },350);
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  var isReady=false;
+  setTimeout(function(){
+    isReady=true;
+    splash.classList.add('ready');
+    start.focus({preventScroll:true});
+  },reduce?300:HOLD);
+
+  var busy=false;
+  function launch(){
+    if(busy || !isReady)return;
+    busy=true;
+    start.classList.add('go');
+    sessionStorage.setItem('au_splash_seen','1');
+
+    if(hudStatus){
+      hudStatus.textContent='DEPARTING · RUNWAY 01';
+    }
+
+    setTimeout(function(){
+      if(targetUrl){
+        window.location.href=targetUrl;
+        return;
+      }
+      splash.classList.add('out');
+    },reduce?0:1350);
+
+    setTimeout(function(){
+      if(!targetUrl)splash.style.display='none';
+    },reduce?100:1850);
+  }
+
+  start.addEventListener('click',launch);
+  window.addEventListener('keydown',function(e){
+    if(e.key==='Enter' && splash.style.display!=='none')launch();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules
+data.sqlite
+.env
+
+# Local data and generated files
+*.sqlite-wal
+*.sqlite-shm
+*.log
+*.zip
+

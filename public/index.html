@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AU Path Pilot | Air University Islamabad</title><script src="/js/theme-init.js"></script><link rel="stylesheet" href="/css/style.css"><style>
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.48s}
+::view-transition-old(root){animation:splash-leave .48s ease both}
+::view-transition-new(root){animation:login-arrive .48s cubic-bezier(.2,.7,.25,1) both}
+@keyframes splash-leave{to{opacity:0;transform:scale(1.015)}}
+@keyframes login-arrive{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.01ms!important}}
+</style></head>
+<body class="welcome-page" data-auth-view="login">
+<main class="welcome-shell">
+<section class="welcome-hero">
+  <header class="welcome-brand"><a class="brand-mark" href="/" aria-label="AU Path Pilot home"><img class="brand-mark-image" src="/au-path-pilot-logo.svg" alt=""><span class="brand-mark-name">AU Path Pilot</span></a><span class="campus-pill"><span></span> STUDENT TIMETABLE PLANNER</span></header>
+  <div class="welcome-copy"><span class="welcome-kicker">CREATIVE TECHNOLOGIES</span><h1>Your semester,<br><em>in sync.</em></h1><p>Plan your classes, spot timetable clashes, and make space for the work that matters.</p></div>
+  <div class="schedule-art" aria-hidden="true"><div class="art-top"><span>YOUR WEEK</span><span class="art-week">MON — FRI</span></div><div class="art-grid"><div class="art-times"><i>09:00</i><i>11:00</i><i>13:00</i><i>15:00</i></div><div class="art-columns"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><div class="art-class class-one">Design Studio<small>09:00 · Room 304</small></div><div class="art-class class-two">Creative Coding<small>11:00 · Lab 2</small></div><div class="art-class class-three">Visual Culture<small>13:00 · Room 201</small></div><div class="art-class class-four">Project Workshop<small>15:00 · Studio</small></div></div></div><div class="art-foot"><span class="art-check">✓</span><span><b>Your week, made clearer</b><small>Plan around your classes with confidence.</small></span></div></div>
+  <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
+</section>
+<section class="auth-side" aria-label="Account access">
+  <div class="auth-card">
+    <div class="auth-mobile-brand"><span class="brand-mark"><img class="brand-mark-image" src="/au-path-pilot-logo.svg" alt=""><span class="brand-mark-name">AU Path Pilot</span></span></div>
+    <div class="role-switch" role="radiogroup" aria-label="Sign in as" data-role="student">
+      <span class="role-switch-indicator" aria-hidden="true"></span>
+      <button class="role-option active" type="button" role="radio" aria-checked="true" tabindex="0" data-role-option="student">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3.7 3 8.3 3 12 0v-5M22 9v6"/></svg>
+        <span>Student</span>
+      </button>
+      <button class="role-option" type="button" role="radio" aria-checked="false" tabindex="-1" data-role-option="admin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Admin</span>
+      </button>
+    </div>
+    <div id="authSuccess" class="ok-msg auth-notice" role="status" hidden></div>
+    <form id="loginForm" class="auth-form" novalidate>
+      <span id="loginKicker" class="form-kicker">STUDENT PORTAL</span>
+      <h2 id="loginHeading">Sign in as a student</h2>
+      <p id="loginIntro" class="form-intro">Use your university email or student ID to continue.</p>
+      <div id="loginError" class="err" role="alert" hidden></div>
+      <label><span id="identifierLabel">University Email / Student ID</span><input type="text" id="email" autocomplete="username" placeholder="you@students.au.edu.pk or Student ID" required></label>
+      <label>Password
+        <span class="password-field">
+          <input type="password" id="pw" autocomplete="current-password" placeholder="Enter your password" required>
+          <button class="password-toggle" type="button" aria-label="Show password" aria-controls="pw">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+      </label>
+      <button class="btn auth-submit" id="go" type="submit">Log in as Student <span aria-hidden="true">→</span></button>
+      <p class="auth-switch-prompt" id="createAccountPrompt">New student? <button type="button" class="auth-link" data-view="signup">Create an account</button></p>
+    </form>
+    <form id="signupForm" class="auth-form" novalidate hidden>
+      <span class="form-kicker">JOIN YOUR DEPARTMENT</span>
+      <h2>Create your account</h2>
+      <p class="form-intro">Set up your student timetable workspace.</p>
+      <div id="signupError" class="err" role="alert" hidden></div>
+      <div class="form-two">
+        <label>Full name<input type="text" id="name" autocomplete="name" placeholder="Your full name" required></label>
+        <label>Student ID<input type="text" id="studentId" autocomplete="off" placeholder="e.g. 242233" required></label>
+      </div>
+      <label>University email<input type="email" id="newEmail" autocomplete="email" placeholder="you@students.au.edu.pk" required></label>
+      <div class="form-two">
+        <label>Program<select id="degree" required><option value="">Choose your program</option><option value="BS Software Engineering">BS Software Engineering</option><option value="BS Data Science">BS Data Science</option><option value="BS Artificial Intelligence">BS Artificial Intelligence</option></select></label>
+        <label>Semester<select id="semester" required><option value="">Select semester</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      </div>
+      <div class="form-two">
+        <label>Shift<select id="shift" required><option value="">Select shift</option><option value="I">Morning (Shift I)</option><option value="II">Evening (Shift II)</option></select></label>
+        <label>Section<select id="section" required><option value="">Select program, semester, and shift first</option></select></label>
+      </div>
+      <label>Password
+        <span class="password-field">
+          <input type="password" id="newPassword" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+          <button class="password-toggle" type="button" aria-label="Show password" aria-controls="newPassword">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+      </label>
+      <label>Confirm password
+        <span class="password-field">
+          <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" placeholder="Re-enter your password" required>
+          <button class="password-toggle" type="button" aria-label="Show password" aria-controls="confirmPassword">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+      </label>
+      <button class="btn auth-submit" id="signupGo" type="submit">Create Account <span aria-hidden="true">→</span></button>
+      <p class="auth-switch-prompt">Already registered? <button type="button" class="auth-link" data-view="login">Sign in</button></p>
+    </form>
+  </div><p class="auth-foot">AU Path Pilot · Air University Islamabad</p>
+</section>
+</main>
+<script src="/js/common.js"></script><script>
+mountHeroAnimation(document.querySelector('.welcome-hero'));
+
+let selectedRole = 'student', sectionRequest = 0, formHeightTimer;
+const roleOptions = [...document.querySelectorAll('[data-role-option]')];
+const loginForm = $('#loginForm'), signupForm = $('#signupForm'), authCard = $('.auth-card');
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const eyeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeOffIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 3-.4"/></svg>';
+
+function showAuthNotice(message = '') {
+  const notice = $('#authSuccess');
+  notice.textContent = message;
+  notice.hidden = !message;
+}
+
+function setButtonBusy(button, busy) {
+  button.disabled = busy;
+  button.classList.toggle('is-loading', busy);
+  if (busy) button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
+}
+
+function animateAuthChange(change) {
+  clearTimeout(formHeightTimer);
+  const startHeight = authCard.getBoundingClientRect().height;
+  change();
+  authCard.style.height = 'auto';
+  const endHeight = authCard.getBoundingClientRect().height;
+  authCard.style.height = `${startHeight}px`;
+  authCard.getBoundingClientRect();
+  requestAnimationFrame(() => { authCard.style.height = `${endHeight}px`; });
+  formHeightTimer = window.setTimeout(() => { authCard.style.height = ''; }, 360);
+}
+
+function setView(view, successMessage = '') {
+  animateAuthChange(() => {
+    const registration = view === 'signup';
+    document.body.dataset.authView = view;
+    loginForm.hidden = registration;
+    signupForm.hidden = !registration;
+    loginForm.classList.toggle('is-visible', !registration);
+    signupForm.classList.toggle('is-visible', registration);
+    $('#loginError').hidden = true;
+    $('#signupError').hidden = true;
+    showAuthNotice(successMessage);
+  });
+}
+
+function setRole(role, focus = false) {
+  selectedRole = role;
+  $('.role-switch').dataset.role = role;
+  roleOptions.forEach(button => {
+    const active = button.dataset.roleOption === role;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-checked', String(active));
+    button.tabIndex = active ? 0 : -1;
+    if (active && focus) button.focus();
+  });
+  $('#loginKicker').textContent = role === 'admin' ? 'ADMINISTRATOR ACCESS' : 'STUDENT PORTAL';
+  $('#loginHeading').textContent = role === 'admin' ? 'Sign in as an admin' : 'Sign in as a student';
+  $('#loginIntro').textContent = role === 'admin'
+    ? 'Use your administrator account to continue.'
+    : 'Use your university email or student ID to continue.';
+  $('#identifierLabel').textContent = role === 'admin' ? 'Admin email' : 'University Email / Student ID';
+  $('#email').placeholder = role === 'admin' ? 'admin@au.edu.pk' : 'you@students.au.edu.pk or Student ID';
+  $('#go').firstChild.textContent = role === 'admin' ? 'Log in as Admin ' : 'Log in as Student ';
+  $('#createAccountPrompt').hidden = role === 'admin';
+  $('#loginError').hidden = true;
+  showAuthNotice();
+  if (role === 'admin' && !signupForm.hidden) setView('login');
+}
+
+roleOptions.forEach(button => {
+  button.addEventListener('click', () => setRole(button.dataset.roleOption));
+  button.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' || event.key === 'ArrowLeft' ? 'student' : 'admin';
+    setRole(next, true);
+  });
+});
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+  if (selectedRole !== 'student' && button.dataset.view !== 'login') return;
+  setView(button.dataset.view);
+  document.getElementById(button.dataset.view === 'signup' ? 'name' : 'email').focus();
+}));
+
+document.querySelectorAll('.password-toggle').forEach(button => button.addEventListener('click', () => {
+  const input = document.getElementById(button.getAttribute('aria-controls'));
+  const visible = input.type === 'password';
+  input.type = visible ? 'text' : 'password';
+  button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+  button.innerHTML = visible ? eyeOffIcon : eyeIcon;
+}));
+
+function showFormError(id, message) {
+  const error = $(id);
+  error.textContent = message;
+  error.hidden = false;
+}
+
+async function refreshSections() {
+  const serial = ++sectionRequest, select = $('#section');
+  const program = $('#degree').value, semester = $('#semester').value, shift = $('#shift').value;
+  select.value = '';
+  if (!program || !semester || !shift) {
+    select.disabled = false;
+    select.innerHTML = '<option value="">Select program, semester, and shift first</option>';
+    return;
+  }
+  select.disabled = true;
+  select.innerHTML = '<option value="">Loading sections...</option>';
+  try {
+    const sections = await api(`/timetable-sections?program=${encodeURIComponent(program)}&semester=${encodeURIComponent(semester)}&shift=${encodeURIComponent(shift)}`);
+    if (serial !== sectionRequest) return;
+    select.innerHTML = sections.length
+      ? '<option value="">Select section</option>' + sections.map(section => `<option value="${esc(section)}">${esc(section)}</option>`).join('')
+      : '<option value="">No timetable sections for this selection</option>';
+    select.disabled = sections.length === 0;
+  } catch (error) {
+    if (serial === sectionRequest) {
+      select.innerHTML = '<option value="">Could not load sections - change a selection to retry</option>';
+      select.disabled = true;
+      showFormError('#signupError', `Could not load section options: ${error.message}`);
+    }
+  }
+}
+['degree', 'semester', 'shift'].forEach(id => $(`#${id}`).addEventListener('change', refreshSections));
+signupForm.addEventListener('input', () => { $('#signupError').hidden = true; showAuthNotice(); });
+signupForm.addEventListener('change', () => { $('#signupError').hidden = true; showAuthNotice(); });
+loginForm.addEventListener('input', () => { $('#loginError').hidden = true; showAuthNotice(); });
+
+loginForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  $('#loginError').hidden = true;
+  showAuthNotice();
+  const identifier = $('#email').value.trim(), password = $('#pw').value;
+  if (!identifier || !password) return showFormError('#loginError', 'Enter your email or student ID and password.');
+  if (selectedRole === 'admin' && !emailPattern.test(identifier)) return showFormError('#loginError', 'Enter a valid administrator email address.');
+  if (selectedRole === 'student' && identifier.includes('@') && !emailPattern.test(identifier))
+    return showFormError('#loginError', 'Enter a valid university email address or student ID.');
+  const button = $('#go');
+  setButtonBusy(button, true);
+  try {
+    const result = await api('/login', { method: 'POST', body: { identifier, password, role: selectedRole } });
+    location.href = result.redirect;
+  } catch (error) {
+    showFormError('#loginError', error.message);
+    setButtonBusy(button, false);
+  }
+});
+
+signupForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  $('#signupError').hidden = true;
+  showAuthNotice();
+  const required = [...signupForm.querySelectorAll('input[required], select[required]')];
+  const missing = required.find(field => !field.value.trim());
+  if (missing) {
+    showFormError('#signupError', 'Complete all required fields before creating your account.');
+    missing.focus();
+    return;
+  }
+  const email = $('#newEmail').value.trim();
+  const password = $('#newPassword').value;
+  if (!emailPattern.test(email)) return showFormError('#signupError', 'Enter a valid university email address.');
+  if (password.length < 8) return showFormError('#signupError', 'Use a password with at least 8 characters.');
+  if (password !== $('#confirmPassword').value) return showFormError('#signupError', 'The passwords do not match.');
+  if ($('#section').disabled) return showFormError('#signupError', 'Choose a program, semester, shift, and available section.');
+
+  const button = $('#signupGo');
+  setButtonBusy(button, true);
+  try {
+    const result = await api('/register', {
+      method: 'POST',
+      body: {
+        name: $('#name').value.trim(),
+        studentId: $('#studentId').value.trim(),
+        institution: 'Air University Islamabad',
+        department: 'Creative Technologies',
+        degree: $('#degree').value,
+        semester: $('#semester').value,
+        shift: $('#shift').value,
+        section: $('#section').value,
+        email,
+        password,
+      },
+    });
+    $('#email').value = email;
+    $('#pw').value = '';
+    ['newPassword', 'confirmPassword'].forEach(id => {
+      const input = $(`#${id}`);
+      input.value = '';
+      input.type = 'password';
+      const toggle = document.querySelector(`[aria-controls="${id}"]`);
+      toggle.setAttribute('aria-label', 'Show password');
+      toggle.innerHTML = eyeIcon;
+    });
+    setView('login', result.message || 'Account created successfully. Sign in with your university email or student ID.');
+    $('#email').focus();
+  } catch (error) {
+    showFormError('#signupError', error.message);
+  } finally {
+    setButtonBusy(button, false);
+  }
+});
+</script></body></html>
+
+

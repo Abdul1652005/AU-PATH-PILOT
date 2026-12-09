@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="105 55 610 500" role="img" aria-labelledby="title">
+  <title id="title">Air University</title>
+  <defs>
+    <linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="432">
+      <stop offset="0" stop-color="#2854c5"/>
+      <stop offset="1" stop-color="#6e9ceb"/>
+    </linearGradient>
+    <linearGradient id="wing" gradientUnits="userSpaceOnUse" x1="120" y1="468" x2="412" y2="312">
+      <stop offset="0" stop-color="#6682df"/>
+      <stop offset="1" stop-color="#a8c9f5"/>
+    </linearGradient>
+    <clipPath id="mark-clip">
+      <rect x="100" y="200" width="600" height="260"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#mark-clip)" fill="none" stroke="url(#mark)">
+    <path d="M297 190 180 410" stroke-width="46"/>
+    <path d="M306 190 400 372" stroke-width="40"/>
+    <path d="M428 190V356A54.5 54.5 0 0 0 537 356V190" stroke-width="38"/>
+  </g>
+  <path d="M118 468C160 392 270 345 412 312 340 350 262 372 212 418 180 444 150 456 118 468Z" fill="url(#wing)"/>
+  <path d="m512 242 94-74 3 4-92 77z" fill="#6682df"/>
+  <path transform="translate(648 115) rotate(-42) scale(1.45)" fill="#2854c5" d="M28 0 6-5-6-22h-8l6 18H-22l-6-8h-5l3 12-3 12h5l6-8h14l-6 18h8L6 5z"/>
+  <text x="125" y="533" textLength="480" lengthAdjust="spacingAndGlyphs" font-family="Arial,sans-serif" font-weight="700" font-size="66" fill="#183b8f">Air University</text>
+</svg>

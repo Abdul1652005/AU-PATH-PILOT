@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8faff">
+  <title>Pathwise AI · AU Path Pilot</title>
+  <script src="/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="ask-ai-page">
+  <a class="pathwise-skip" href="#aiWish">Skip to message composer</a>
+  <div class="frame pathwise-frame">
+    <aside class="side pathwise-sidebar" id="side" aria-label="Pathwise AI sidebar"></aside>
+    <button class="pathwise-scrim" id="sidebarScrim" type="button" aria-label="Close sidebar" hidden></button>
+    <main class="main pathwise-main" id="main">
+      <section class="pathwise-welcome" id="welcome">
+        <div class="pathwise-welcome-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M10 37V11h11c7 0 11 3.4 11 9.4 0 5.7-4.1 9.2-11 9.2h-3.6M24 37l8-7 7 7"/></svg>
+        </div>
+        <p class="pathwise-eyebrow">YOUR ACADEMIC COMPANION AT AIR UNIVERSITY</p>
+        <h1 id="welcomeHeading">What can I help you with today?</h1>
+        <p class="pathwise-welcome-copy">Ask about your timetable, courses, teachers, classrooms, or get help understanding a technical subject.</p>
+        <div class="pathwise-prompt-grid" id="welcomePrompts" aria-label="Suggested questions">
+          <button class="pathwise-prompt-card" type="button" data-prompt="Show my timetable for this week.">
+            <span class="pathwise-prompt-icon pathwise-icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+            <span><b>My timetable</b><small>See your classes by day and time</small></span>
+            <svg class="pathwise-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+          <button class="pathwise-prompt-card" type="button" data-prompt="What subjects and sections are available for my program and semester?">
+            <span class="pathwise-prompt-icon pathwise-icon-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span>
+            <span><b>Explore subjects</b><small>Browse your current courses and sections</small></span>
+            <svg class="pathwise-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+          <button class="pathwise-prompt-card" type="button" data-prompt="Check my selected subjects for timetable clashes and suggest available alternatives.">
+            <span class="pathwise-prompt-icon pathwise-icon-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 16H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+            <span><b>Fix timetable clashes</b><small>Find conflicts and check real alternatives</small></span>
+            <svg class="pathwise-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+          <button class="pathwise-prompt-card" type="button" data-prompt="I’d like some study help with a computer science topic.">
+            <span class="pathwise-prompt-icon pathwise-icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg></span>
+            <span><b>Study help</b><small>Understand programming and CS concepts</small></span>
+            <svg class="pathwise-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </section>
+      <section class="pathwise-thread" id="aiThread" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation" hidden></section>
+      <div class="pathwise-composer-wrap">
+        <form class="ai-composer pathwise-composer" id="aiForm">
+          <label class="sr-only" for="aiWish">Message Pathwise AI</label>
+          <textarea id="aiWish" rows="1" maxlength="1200" placeholder="Message Pathwise AI…" autocomplete="off"></textarea>
+          <div class="pathwise-composer-foot">
+            <span class="pathwise-compose-hint"><kbd>Enter</kbd> to send <span aria-hidden="true">·</span> <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</span>
+            <button class="btn pathwise-send" id="askAiButton" type="submit" aria-label="Send message" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </form>
+        <p class="pathwise-disclaimer">Pathwise AI can make mistakes. University information is based on available AU records.</p>
+      </div>
+    </main>
+  </div>
+  <script src="/js/common.js"></script>
+  <script src="/js/ask-ai.js"></script>
+</body>
+</html>

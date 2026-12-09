@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AU Path Pilot: Student dashboard</title><script src="/js/theme-init.js"></script><link rel="stylesheet" href="/css/style.css?v=dashboard-welcome-6"></head>
+<body class="student-dashboard"><header class="dashboard-head" id="dashboardHead"><div><span class="eyebrow">YOUR DAY AT A GLANCE</span><h1 id="welcomeTitle">Welcome back</h1><p class="muted" id="sub"></p></div><span class="tag" id="tag"></span></header><div class="frame"><aside class="side" id="side"></aside><main class="main" id="main">
+<div class="dashboard-top-spacer" aria-hidden="true"></div>
+<section class="dashboard-intro"><div><span class="eyebrow">YOUR REGISTERED CLASSES</span><h2>Your week, at a glance</h2><p>Choose your courses and sections; we’ll flag conflicts before you commit.</p></div><div class="intro-mark" aria-hidden="true"><span></span><span></span><span></span></div></section>
+<section class="overview-stats" aria-label="Academic overview">
+  <article class="overview-stat"><span class="overview-stat-icon" aria-hidden="true">01</span><div><span class="overview-stat-label">Degree program</span><strong id="overviewProgram">Loading…</strong></div></article>
+  <article class="overview-stat"><span class="overview-stat-icon" aria-hidden="true">02</span><div><span class="overview-stat-label">Semester</span><strong id="overviewSemester">—</strong></div></article>
+  <article class="overview-stat"><span class="overview-stat-icon" aria-hidden="true">03</span><div><span class="overview-stat-label">Saved classes</span><strong id="overviewClasses">—</strong></div></article>
+</section>
+<section class="card saved-timetable-card" aria-labelledby="savedTimetableTitle">
+  <div class="section-heading"><div><span class="eyebrow">LATEST APPROVED SCHEDULE</span><h2 id="savedTimetableTitle">Your timetable</h2>
+    <p class="muted">This schedule reflects the sections currently saved to your account.</p></div></div>
+  <div id="savedTimetable"><div class="empty" role="status">Loading your saved timetable…</div></div>
+</section>
+<section class="card subject-card"><div class="section-heading"><div><span class="eyebrow">COURSE PLANNER</span><h2>Your degree courses</h2><p class="muted">Select the courses you plan to take. Choose a different section only when you need one.</p></div><div class="credit-progress-wrap"><div class="credit-progress" id="creditProgress" role="progressbar" aria-label="Selected credit hours" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0"><span><b id="creditProgressValue">0</b><small>of 22 cr</small></span></div><span class="credit-progress-caption">Semester credits</span></div></div>
+<div class="subj-grid" id="subjects"></div>
+<div class="bar planner-action"><span id="credits" class="muted" aria-live="polite"></span><button class="btn" id="check" disabled>Update timetable</button></div></section>
+<section class="card additional-course-card">
+  <div class="additional-heading">
+    <div><span class="eyebrow">CT COURSE CATALOG</span><h2>Additional courses</h2>
+      <p class="muted">Explore scheduled courses available in your shift. Add up to 3 extra credit hours, within the 22 credit-hour total limit.</p></div>
+    <div class="additional-heading-actions">
+      <p class="additional-summary muted" id="additionalSummary" aria-live="polite">Loading course availability...</p>
+      <button class="btn soft" id="toggleAdditional" type="button" aria-expanded="false" aria-controls="additionalCourseContent">Explore Additional Courses <span aria-hidden="true">⌄</span></button>
+    </div>
+  </div>
+  <section class="selected-additional-section" id="selectedAdditionalSection" aria-labelledby="selectedAdditionalHeading" hidden>
+    <h3 id="selectedAdditionalHeading">Selected Additional Courses</h3>
+    <div class="selected-additional-list" id="selectedAdditionalCourses"></div>
+  </section>
+  <div id="additionalCourseContent" hidden>
+    <div class="additional-filters">
+      <label class="additional-search">Search by course, code, degree, or semester
+        <input type="search" id="additionalSearch" placeholder="Start typing a course name" autocomplete="off">
+      </label>
+      <label>Degree
+        <select id="additionalProgram"><option value="">All degrees</option></select>
+      </label>
+      <label>Semester
+        <select id="additionalSemester"><option value="">All semesters</option></select>
+      </label>
+    </div>
+    <p class="additional-results muted" id="additionalResults" role="status"></p>
+    <div id="courseLimitNotice" class="err" role="alert" hidden></div>
+    <div class="additional-course-grid" id="additionalCourses"></div>
+  </div>
+</section>
+<div id="result" aria-live="polite"><div class="empty">Preparing your timetable…</div></div>
+</main></div>
+<script src="/js/common.js?v=logout-login-1"></script><script src="/js/dashboard.js?v=dashboard-welcome-1"></script></body></html>

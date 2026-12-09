@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AU Path Pilot: Teachers</title><script src="/js/theme-init.js"></script><link rel="stylesheet" href="/css/style.css"></head>
+<body class="teachers-page"><div class="frame"><aside class="side" id="side"></aside><main class="main" id="main">
+<div class="head"><div><h1>Teachers</h1><p class="muted">View the full timetable for your instructors and all CT teachers.</p></div></div>
+<div class="split teacher-browser">
+  <aside class="teacher-directory" aria-label="Teacher directory">
+    <div class="teacher-directory-heading"><h2>CT teachers</h2><p class="muted">Your class instructors appear first and are marked.</p></div>
+    <label class="teacher-search">Search teachers<input type="search" id="teacherSearch" placeholder="Name or department" autocomplete="off"></label>
+    <div class="list teacher-list" id="teacherList" aria-live="polite"></div>
+  </aside>
+  <section id="teacherDetail" class="teacher-detail" aria-live="polite"><div class="empty">Choose a teacher to see their complete weekly timetable, subjects, and rooms.</div></section>
+</div>
+</main></div>
+<script src="/js/common.js"></script><script src="/js/teachers.js"></script></body></html>
