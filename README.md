@@ -1,3 +1,4 @@
+[![AU Path Pilot CI](https://github.com/Abdul1652005/AU-PATH-PILOT/actions/workflows/build.yml/badge.svg)](https://github.com/Abdul1652005/AU-PATH-PILOT/actions/workflows/build.yml)
 # AU Path Pilot
 
 Web-based student timetable management and clash detection (SCD Assignment 02, Air University Islamabad).
