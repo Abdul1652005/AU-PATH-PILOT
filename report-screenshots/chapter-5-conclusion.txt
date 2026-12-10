@@ -1,0 +1,50 @@
+CHAPTER 5: CONCLUSION AND FUTURE WORK
+
+5.1 Conclusion
+
+AU Path Pilot is a web-based student timetable management system designed to help students view and manage their course schedules and identify timetable clashes. The project brings student timetable functions and academic data management into one application. Its documented implementation includes student and administrator screens, saved timetable assignments, clash detection, section suggestions, and Pathwise AI assistance.
+
+Pathwise AI analyzes the student's saved timetable information and offers possible section changes to address clashes. A suggestion remains a proposal: the student must approve it before timetable changes are saved. This keeps the student in control of schedule updates.
+
+The project demonstrates a working semester-project implementation of the stated timetable-management goal. This report does not claim that the system is commercially deployed or used by Air University.
+
+5.2 Achievement of Project Objectives
+
+The implemented application supports the following project objectives:
+
+- Provide separate student and administrator interfaces with login.
+- Load academic subjects and sections from application data.
+- Display the student's saved timetable.
+- Detect schedule clashes and identify possible alternative sections.
+- Save approved timetable assignments.
+- Let administrators manage academic data and import data with a preview and confirmation step.
+- Provide Pathwise AI suggestions based on saved timetable information, with student approval before a change is saved.
+
+The supplied project-report information states that automated testing completed with 46 tests passed and 0 failed, and that developer-based manual testing passed 10 test cases. These figures are reported as provided project information; they were not independently re-run or verified while preparing this chapter.
+
+5.3 Project Limitations
+
+The project's operation depends on correctly configured academic data and database records. The quality of displayed schedules and section suggestions therefore depends on the completeness and accuracy of that data. The AI assistant also depends on its configured external AI service; the project documentation describes a built-in solver fallback when an AI key is unavailable. Suggested changes require student approval and do not apply automatically. The available evidence does not establish production deployment, university-wide use, or performance at large scale.
+
+5.4 Future Enhancements
+
+Practical future work could include:
+
+- Broader testing with more academic data, timetable combinations, and student accounts.
+- Clearer feedback when data is missing, incomplete, or cannot produce a valid alternative.
+- Improved monitoring and recovery for unavailable AI services while retaining the solver fallback.
+- Additional accessibility and mobile-device checks for student and administrator screens.
+- A controlled pilot with students and academic staff, followed by documented feedback and measured results.
+- Deployment and backup planning suitable for an approved university environment, if the university chooses to adopt the system.
+
+These items are proposed enhancements and are not presented as existing features.
+
+5.5 Final Summary
+
+AU Path Pilot implements core timetable viewing, clash detection, alternative section suggestions, approved saving, academic data administration, and timetable-focused AI assistance. It meets the main functional aims described for the semester project. Further validation with users and realistic academic data, along with deployment planning, would be needed before considering use in a university-wide setting.
+
+Screenshots: No screenshot is necessary for this conclusion chapter. The report's earlier testing chapter may include test and interface evidence.
+
+Source-verified facts from the repository README: The project describes student and admin interfaces; a single saved timetable loaded from database assignments; Pathwise AI proposals that are revalidated before affected assignments are saved; admin data import previews and confirmation; and a built-in solver fallback when no AI key is configured.
+
+Not independently verified for this chapter: The database schema itself, the automated test run and 46/0 count, the 10 manual-test count, real-user feedback, performance, and deployment or use by Air University. The local source inspection was unavailable in this session.
