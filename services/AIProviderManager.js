@@ -169,18 +169,24 @@ class AIProviderManager {
   }
 
   async request(provider, prompt, maxOutputTokens, timeoutMs = this.requestTimeoutMs) {
-    const timeout = AbortSignal.timeout(timeoutMs);
+    const controller = new AbortController();
+    // Keep the timeout referenced while fetch is pending. AbortSignal.timeout()
+    // may use an unref'd timer, allowing Node's test runner to exit with this
+    // request promise still unresolved.
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent`;
     const headers = { 'content-type': 'application/json', 'x-goog-api-key': provider.key };
     const body = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens, responseMimeType: 'application/json' } };
     let response;
     try {
-      response = await this.fetch(url, { method: 'POST', signal: timeout, headers, body: JSON.stringify(body) });
+      response = await this.fetch(url, { method: 'POST', signal: controller.signal, headers, body: JSON.stringify(body) });
     } catch (cause) {
       const timedOut = cause.name === 'TimeoutError' || cause.name === 'AbortError';
       throw Object.assign(new Error('Gemini request failed before receiving a response'), {
         code: timedOut ? 'TIMEOUT' : 'NETWORK', cause,
       });
+    } finally {
+      clearTimeout(timeout);
     }
     if (!response.ok) {
       const raw = await response.text().catch(() => '');
